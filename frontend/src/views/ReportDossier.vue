@@ -27,9 +27,14 @@
     <section aria-label="复核材料">
       <h3>复核材料</h3>
       <p v-if="!dossier.sectionList.length">本报告还没有复核材料。</p>
-      <article v-for="item in dossier.sectionList" :key="item.id" class="evidence-card">
+      <article v-for="item in dossier.sectionList" :key="item.id" class="evidence-card" :data-testid="`section-${item.id}`">
         <h4>{{ evidenceKinds[item.kind].label }} · {{ item.title }}</h4>
         <p>{{ item.audience === 'public' ? '公开副本' : '内部复核' }} · {{ decisions[item.decision] }}</p>
+        <p v-if="basisForSection(dossier, item)" class="section-basis" :data-testid="`basis-${item.id}`">
+          依据：{{ basisForSection(dossier, item)!.label }}
+          <span v-if="basisForSection(dossier, item)!.verified">· 正文与版本记录一致</span>
+          <span v-else>· 正文与版本记录不一致，提交复核前需核对</span>
+        </p>
         <DossierContent :body="item.body" audience="review" />
         <button class="btn" type="button" @click="decide(item.id, 'accepted')">确认材料</button>
         <button class="btn" type="button" @click="decide(item.id, 'returned')">退回材料</button>
@@ -62,7 +67,7 @@ import { computed, ref, watch } from 'vue'
 import { listRows } from '@/data/local-store'
 import DossierContent from './DossierContent.vue'
 import { publicEditionDocument } from '@/dossier/edition'
-import { addEvidence, archiveEdition, eligibleSections, evidenceKinds, issueEdition, readDossier, saveDossier } from '@/dossier/records'
+import { addEvidence, archiveEdition, basisForSection, eligibleSections, evidenceKinds, issueEdition, readDossier, saveDossier } from '@/dossier/records'
 import type { Edition, EvidenceKind, Section } from '@/dossier/records'
 
 const reports = listRows('report')
@@ -134,4 +139,5 @@ function download(edition: Edition) {
 .evidence-form textarea { width: min(38rem, 65vw); min-height: 5rem; }
 .evidence-card { border: 1px solid #c3c8d2; padding: .8rem; margin: .5rem 0; }
 .evidence-card .btn { margin-right: .4rem; }
+.section-basis { color: #3d5a80; font-size: .9rem; }
 </style>

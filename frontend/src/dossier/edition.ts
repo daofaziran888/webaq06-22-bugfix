@@ -7,11 +7,13 @@ export function publicEditionDocument(report: string, edition: Edition): string 
   const encoding = output.createElement('meta')
   encoding.setAttribute('charset', 'utf-8')
   output.head.prepend(encoding)
-  const heading = output.createElement('h1')
-  heading.textContent = output.title
+  const heading = document.createElement('h1')
+  heading.textContent = `公开报告 ${report} 第 ${edition.number} 版`
   output.body.append(heading)
   for (const item of edition.sections) {
-    const section = output.createElement('section')
+    // 内阅材料不得随公开件导出，即使被误标为可签发也不外泄。
+    if (item.audience !== 'public') continue
+    const section = document.createElement('section')
     const title = output.createElement('h2')
     title.textContent = `${evidenceKinds[item.kind].label} · ${item.title}`
     section.append(title, output.adoptNode(reportContent(item.body, 'public')))
